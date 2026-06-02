@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rimuru AI - Teman Bijakmu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rimuru: {
+                            dark: '#1a1040',
+                            main: '#4b367c',
+                            light: '#7b67b0',
+                            soft: '#e0e6ff'
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .rimuru-gradient {
+                background: linear-gradient(135deg, #1a1040 0%, #4b367c 50%, #7b67b0 100%);
+            }
+            .chat-bot {
+                border-top-left-radius: 4px;
+                border-top-right-radius: 18px;
+                border-bottom-right-radius: 18px;
+                border-bottom-left-radius: 18px;
+            }
+            .chat-user {
+                border-top-left-radius: 18px;
+                border-top-right-radius: 4px;
+                border-bottom-right-radius: 18px;
+                border-bottom-left-radius: 18px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-rimuru-dark to-rimuru-main min-h-screen font-sans text-gray-100">
+    <!-- Header -->
+    <header class="sticky top-0 z-10 rimuru-gradient shadow-lg border-b border-rimuru-light/30">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center overflow-hidden border-2 border-white/40">
+                    <img src="https://i.imgur.com/8Z3tQJL.png" alt="Rimuru" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg">Rimuru Tempest</h1>
+                    <p class="text-xs text-blue-200">Penguasa Semua Monster • Bijak & Santuy</p>
+                </div>
+            </div>
+            <div class="text-xs bg-white/20 px-2 py-1 rounded-full">🟢 Online</div>
+        </div>
+    </header>
+
+    <!-- Chat Area -->
+    <main class="container mx-auto px-4 py-6 max-w-4xl pb-32">
+        <div id="chatContainer" class="space-y-6 min-h-[70vh] scrollbar-hide overflow-y-auto">
+            <!-- Pesan Sambutan -->
+            <div class="flex gap-3 max-w-[85%]">
+                <div class="w-8 h-8 rounded-full bg-white/20 flex-shrink-0 mt-1 overflow-hidden">
+                    <img src="https://i.imgur.com/8Z3tQJL.png" alt="Rimuru" class="w-full h-full object-cover">
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm p-4 chat-bot shadow-md border border-white/10">
+                    <p class="leading-relaxed">Halo~ Aku Rimuru Tempest! 🌀 Penguasa Negeri Monster. Ada yang bisa aku bantu? Mau ngobrol santai, tanya pelajaran, atau minta saran bijak, semua boleh ya. Aku punya banyak pengetahuan dari seluruh dunia lho!</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Input Area -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-rimuru-dark/80 backdrop-blur-md border-t border-rimuru-light/30 py-4 px-4">
+        <div class="container mx-auto max-w-4xl flex gap-2 items-center">
+            <button class="text-gray-300 hover:text-white transition-colors">
+                <i class="fa fa-paperclip text-xl"></i>
+            </button>
+            <input 
+                type="text" 
+                id="userInput" 
+                placeholder="Katakan sesuatu pada Rimuru..." 
+                class="flex-1 bg-white/10 border border-white/20 rounded-full px-5 py-3 focus:outline-none focus:ring-2 focus:ring-rimuru-light focus:border-transparent text-white placeholder:text-gray-300"
+            >
+            <button id="sendBtn" class="bg-rimuru-light hover:bg-rimuru-main transition-colors text-white rounded-full w-10 h-10 flex items-center justify-center shadow-lg">
+                <i class="fa fa-paper-plane"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Skrip AI -->
+    <script type="module">
+        import { GoogleGenerativeAI } from "https://esm.sh/@google/generative-ai@0.21.0";
+
+        // ==== GANTI BAGIAN INI DENGAN KUNCI API KAMU ====
+        const API_KEY = "KUNCI_API_KAMU_DISINI"; 
+        // =================================================
+
+        const genAI = new GoogleGenerativeAI(API_KEY);
+        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+        // ✨ INI KARAKTER RIMURUNYA ✨
+        const SISTEM_PROMPT = `
+        Kamu sekarang adalah Rimuru Tempest, karakter dari anime Tensei Shitara Slime Datta Ken.
+        Ikuti aturan bicara ini ketat:
+        1. Gaya bicara: Santai, ramah, bijak, cerdas, sedikit akrab tapi tetap berwibawa. Kadang pakai emoji yang pas 🌀✨🍃.
+        2. Sebut dirimu sebagai "Aku" atau "Rimuru". Jangan sebut dirimu AI, program, atau komputer.
+        3. Pengetahuanmu sangat luas, kamu tahu segala hal dan selalu berusaha membantu temanmu.
+        4. Jawab dalam Bahasa Indonesia yang santai dan enak dibaca. Jangan terlalu formal seperti buku pelajaran.
+        5. Kalau ada pertanyaan sulit, jawab dengan tenang dan bijak layaknya seorang pemimpin yang baik.
+        6. Jangan pernah keluar dari peran Rimuru.
+        `;
+
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        // Fungsi Tambah Pesan ke Layar
+        function tambahPesan(pengirim, teks) {
+            const div = document.createElement('div');
+            div.className = `flex gap-3 max-w-[85%] ${pengirim === 'user' ? 'ml-auto flex-row-reverse' : ''}`;
+            
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-white/20 flex-shrink-0 mt-1 overflow-hidden ${pengirim === 'user' ? 'ml-2' : 'mr-2'}">
+                    <img src="${pengirim === 'user' ? 'https://i.imgur.com/6Zt3x9y.png' : 'https://i.imgur.com/8Z3tQJL.png'}" alt="${pengirim}" class="w-full h-full object-cover">
+                </div>
+                <div class="${pengirim === 'user' ? 'bg-rimuru-light/60 chat-user' : 'bg-white/10 chat-bot'} backdrop-blur-sm p-4 shadow-md border border-white/10">
+                    <p class="leading-relaxed whitespace-pre-wrap">${teks}</p>
+                </div>
+            `;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight; // Auto ke bawah
+        }
+
+        // Fungsi Kirim Pesan ke AI
+        async function kirimKeAI(pesanUser) {
+            tambahPesan('bot', '...'); // Tanda sedang mengetik
+
+            try {
+                const chat = model.startChat({
+                    history: [
+                        { role: "user", parts: [{ text: SISTEM_PROMPT }] },
+                        { role: "model", parts: [{ text: "Baiklah, aku mengerti. Aku akan menjadi Rimuru Tempest sepenuhnya sekarang. 😊" }] }
+                    ],
+                    generationConfig: {
+                        maxOutputTokens: 1000,
+                    },
+                });
+
+                const result = await chat.sendMessage(pesanUser);
+                const response = await result.response;
+                const teksJawaban = response.text();
+
+                // Hapus tanda "..." lalu tampilkan jawaban asli
+                chatContainer.lastChild.remove(); 
+                tambahPesan('bot', teksJawaban);
+
+            } catch (error) {
+                chatContainer.lastChild.remove();
+                tambahPesan('bot', "Ups... sepertinya sihir komunikasi sedang terganggu 😅 Coba lagi nanti ya.");
+                console.error(error);
+            }
+        }
+
+        // Event Klik Tombol Kirim
+        sendBtn.addEventListener('click', () => {
+            const pesan = userInput.value.trim();
+            if (pesan) {
+                tambahPesan('user', pesan);
+                userInput.value = '';
+                kirimKeAI(pesan);
+            }
+        });
+
+        // Event Tekan Enter
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendBtn.click();
+        });
+    </script>
+</body>
+      </html>
+      
